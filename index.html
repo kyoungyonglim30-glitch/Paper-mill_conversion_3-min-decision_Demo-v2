@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Conversion · 3-Minute Go/No-Go</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+
+:root {
+  --ink:       #1c2333;
+  --ink-mid:   #3d4a63;
+  --ink-lt:    #6b7a96;
+  --ink-faint: #a0adc0;
+  --rule:      #e2e8f2;
+  --rule-lt:   #f0f3f9;
+  --bg:        #f8f9fc;
+  --white:     #ffffff;
+  --green:     #0f6b35;
+  --green-bg:  #e8f5ee;
+  --green-bd:  #9fd4b8;
+  --red:       #b82020;
+  --red-bg:    #fdf0f0;
+  --red-bd:    #e8b0b0;
+  --amber:     #8a5c00;
+  --amber-bg:  #fdf6e8;
+  --amber-bd:  #e8cc88;
+  --blue:      #1a5a9a;
+  --blue-bg:   #eaf2fc;
+  --blue-bd:   #a8c8f0;
+  --navy:      #1c2333;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Source Sans 3',sans-serif;color:var(--ink);min-height:100vh;}
+
+/* HERO */
+.hero{background:var(--navy);padding:48px 48px 40px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#1a7adc 0%,#0f6b35 50%,#c8900a 100%);}
+.hero::after{content:'PM CONVERSION';position:absolute;right:-20px;top:50%;transform:translateY(-50%) rotate(90deg);font-family:'Bebas Neue',sans-serif;font-size:130px;color:rgba(255,255,255,.03);letter-spacing:.1em;white-space:nowrap;pointer-events:none;}
+.hero-tag{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.35);margin-bottom:12px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:58px;letter-spacing:.04em;color:#fff;line-height:.95;margin-bottom:10px;}
+.hero-title span{color:#4ab8f0;}
+.hero-sub{font-family:'Lora',serif;font-size:15px;color:rgba(255,255,255,.5);font-style:italic;margin-bottom:20px;max-width:520px;line-height:1.5;}
+.hero-premise{display:inline-block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-left:3px solid #4ab8f0;padding:12px 18px;border-radius:0 6px 6px 0;max-width:600px;}
+.hero-premise p{font-size:13px;color:rgba(255,255,255,.7);line-height:1.6;}
+.hero-premise strong{color:#fff;}
+
+/* TIMER BAR */
+.timer-bar{background:var(--white);border-bottom:1px solid var(--rule);padding:12px 48px;display:flex;align-items:center;gap:28px;}
+.timer-steps{display:flex;align-items:center;gap:0;flex:1;}
+.step{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--ink-faint);font-family:'DM Mono',monospace;}
+.step.active{color:var(--blue);}
+.step.done{color:var(--green);}
+.step-num{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500;flex-shrink:0;}
+.step.active .step-num{background:var(--blue);color:white;border-color:var(--blue);}
+.step.done   .step-num{background:var(--green);color:white;border-color:var(--green);}
+.step-line{width:28px;height:1.5px;background:var(--rule);margin:0 4px;}
+.timer-note{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-faint);white-space:nowrap;}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:400px 1fr;gap:0;min-height:calc(100vh - 240px);}
+
+/* LEFT — INPUTS */
+.inputs-col{background:var(--white);border-right:1px solid var(--rule);padding:28px 32px;}
+.inputs-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--rule-lt);}
+.input-group{margin-bottom:20px;}
+.ig-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.ig-label{font-size:13px;font-weight:600;color:var(--ink);}
+.ig-value{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--blue);min-width:90px;text-align:right;}
+.ig-desc{font-size:11px;color:var(--ink-lt);margin-bottom:7px;line-height:1.4;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--rule);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--navy);border:3px solid white;box-shadow:0 1px 4px rgba(28,35,51,.2);cursor:pointer;transition:transform .15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15);}
+input[type=range]:active::-webkit-slider-thumb{background:var(--blue);}
+.ig-range-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:9px;color:var(--ink-faint);margin-top:3px;}
+.divider{height:1px;background:var(--rule-lt);margin:6px 0 20px;}
+.fixed-assumptions{margin-top:6px;padding:10px 12px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;}
+.fa-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.14em;color:var(--ink-faint);margin-bottom:5px;}
+.fa-text{font-size:11px;color:var(--ink-lt);line-height:1.7;}
+.fa-text strong{color:var(--ink-mid);}
+
+/* RIGHT — RESULTS */
+.results-col{padding:24px 28px;display:flex;flex-direction:column;gap:16px;}
+
+/* ── VERDICT ROW (compact + CAPEX + Payback) ── */
+.verdict-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:stretch;}
+
+.verdict-box{border-radius:10px;padding:18px 20px;text-align:center;transition:all .4s cubic-bezier(.34,1.56,.64,1);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.verdict-box.go   {background:var(--green-bg);border:2px solid var(--green-bd);}
+.verdict-box.nogo {background:var(--red-bg);  border:2px solid var(--red-bd);}
+.verdict-box.watch{background:var(--amber-bg);border:2px solid var(--amber-bd);}
+.verdict-icon{font-size:22px;margin-bottom:3px;display:block;animation:pop .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(.5);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.verdict-word{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.08em;line-height:1;margin-bottom:4px;}
+.verdict-box.go    .verdict-word{color:var(--green);}
+.verdict-box.nogo  .verdict-word{color:var(--red);}
+.verdict-box.watch .verdict-word{color:var(--amber);}
+.verdict-line{font-size:10px;color:var(--ink-lt);font-style:italic;font-family:'Lora',serif;line-height:1.4;}
+
+/* BIG STAT CARDS */
+.big-stat{border-radius:10px;padding:18px 22px;background:var(--white);border:1.5px solid var(--rule);display:flex;flex-direction:column;justify-content:center;}
+.bs-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.16em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:8px;}
+.bs-value{font-family:'Bebas Neue',sans-serif;font-size:46px;line-height:1;margin-bottom:4px;transition:color .3s;}
+.bs-sub{font-size:11px;color:var(--ink-lt);}
+.bs-sub strong{color:var(--ink-mid);}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.kpi-card{background:var(--white);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;transition:border-color .3s;}
+.kpi-lbl{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.12em;color:var(--ink-faint);text-transform:uppercase;margin-bottom:5px;}
+.kpi-val{font-family:'DM Mono',monospace;font-size:19px;font-weight:500;line-height:1;margin-bottom:2px;}
+.kpi-sub{font-size:10px;color:var(--ink-lt);}
+
+/* BREAKDOWN */
+.breakdown{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;}
+.breakdown-title{padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--rule);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;}
+.br-row{display:grid;grid-template-columns:170px 1fr 1fr 1fr;border-bottom:1px solid var(--rule-lt);font-size:11px;align-items:center;}
+.br-row:last-child{border-bottom:none;}
+.br-row.total{background:var(--amber-bg);border-top:1px solid var(--amber-bd);border-bottom:1px solid var(--amber-bd);}
+.bd{padding:7px 12px;}
+.bd-label{color:var(--ink-mid);font-size:11px;}
+.bd-before{font-family:'DM Mono',monospace;font-size:10px;color:var(--red);text-align:center;background:#fff8f8;border-left:1px solid var(--rule-lt);}
+.bd-after {font-family:'DM Mono',monospace;font-size:10px;color:var(--green);text-align:center;background:#f6fcf8;border-left:1px solid var(--rule-lt);}
+.bd-delta {font-family:'DM Mono',monospace;font-size:10px;text-align:center;background:#f5f8fd;border-left:1px solid var(--rule-lt);}
+.bd-delta.pos{color:var(--blue);}
+.bd-delta.neg{color:#c05050;}
+.bd-label.bold{font-weight:600;color:var(--ink);font-size:12px;}
+.bd-before.bold,.bd-after.bold,.bd-delta.bold{font-size:12px;font-weight:600;}
+
+/* CRITERIA */
+.criteria{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;}
+.crit-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule-lt);font-size:11px;}
+.crit-row:last-child{border-bottom:none;}
+.crit-row.pass{background:rgba(15,107,53,.03);}
+.crit-row.fail{background:rgba(184,32,32,.03);}
+.crit-row.warn{background:rgba(138,92,0,.03);}
+.crit-icon{font-size:13px;flex-shrink:0;}
+.crit-text{flex:1;color:var(--ink-mid);}
+.crit-val{font-family:'DM Mono',monospace;font-size:10px;white-space:nowrap;}
+.crit-val.pass{color:var(--green);}
+.crit-val.fail{color:var(--red);}
+.crit-val.warn{color:var(--amber);}
+
+/* REGION SECTION */
+.region-section{background:var(--navy);padding:36px 48px;position:relative;overflow:hidden;}
+.region-section::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1a7adc,#0f6b35,#c8900a,#c82020);}
+.region-eyebrow{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.3);margin-bottom:8px;}
+.region-question{font-family:'Lora',serif;font-size:20px;color:#fff;margin-bottom:4px;font-weight:600;}
+.region-sub{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:22px;font-style:italic;font-family:'Lora',serif;}
+.region-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;}
+.region-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:12px 10px;cursor:pointer;transition:all .2s;text-align:center;color:rgba(255,255,255,.6);font-size:11px;font-family:'Source Sans 3',sans-serif;line-height:1.3;}
+.region-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;transform:translateY(-2px);}
+.region-btn.selected{background:rgba(74,184,240,.15);border-color:rgba(74,184,240,.5);color:#4ab8f0;}
+.region-flag{font-size:18px;display:block;margin-bottom:3px;}
+.region-name{font-weight:600;display:block;}
+.region-note{font-size:9px;opacity:.6;display:block;}
+.region-result{display:none;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:3px solid #4ab8f0;border-radius:0 7px 7px 0;padding:14px 18px;animation:fadeIn .3s ease;}
+.region-result.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.rr-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;color:#4ab8f0;margin-bottom:10px;}
+.rr-factors{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.rr-factor-label{color:rgba(255,255,255,.3);margin-bottom:2px;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:.08em;}
+.rr-factor-val{color:rgba(255,255,255,.85);font-weight:500;white-space:pre-line;font-size:10px;line-height:1.5;}
+.rr-factor-val.up{color:#6ddc90;}
+.rr-factor-val.dn{color:#f08080;}
+.rr-note{margin-top:10px;font-size:11px;color:rgba(255,255,255,.4);font-style:italic;font-family:'Lora',serif;line-height:1.5;}
+
+/* FOOTER */
+.footer{background:var(--white);border-top:1px solid var(--rule);padding:13px 48px;display:flex;justify-content:space-between;align-items:center;gap:20px;}
+.footer-l{font-size:10px;color:var(--ink-faint);font-family:'DM Mono',monospace;}
+.footer-r{font-size:10px;color:var(--ink-faint);font-family:'DM Mono',monospace;text-align:right;line-height:1.5;}
+.footer-r span{color:var(--blue);}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">PAPER MACHINE CONVERSION · QUICK SCREENING TOOL</div>
+  <div class="hero-title">3 MINUTES.<br><span>GO OR NO-GO.</span></div>
+  <div class="hero-sub">Before you call the consultant. Before the board meeting. Before the $300K feasibility study.</div>
+  <div class="hero-premise">
+    <p><strong>The scenario:</strong> You run a paper mill. Your newsprint machine is losing money. Containerboard demand is growing. You want a gut-check before spinning up a full project team.</p>
+  </div>
+</div>
+
+<!-- TIMER BAR -->
+<div class="timer-bar">
+  <div class="timer-steps">
+    <div class="step done" id="step1"><div class="step-num">✓</div><span>Read scenario</span></div>
+    <div class="step-line"></div>
+    <div class="step active" id="step2"><div class="step-num">2</div><span>Enter 5 numbers</span></div>
+    <div class="step-line"></div>
+    <div class="step" id="step3"><div class="step-num">3</div><span>See verdict</span></div>
+    <div class="step-line"></div>
+    <div class="step" id="step4"><div class="step-num">4</div><span>Pick your region</span></div>
+  </div>
+  <div class="timer-note">⏱ Under 3 minutes</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INPUTS -->
+  <div class="inputs-col">
+    <div class="inputs-label">Your Mill · 5 Inputs Only</div>
+
+    <div class="input-group">
+      <div class="ig-header">
+        <div class="ig-label">Machine Capacity</div>
+        <div class="ig-value" id="val-cap">200,000 t/yr</div>
+      </div>
+      <div class="ig-desc">Annual production capacity of the machine being converted</div>
+      <input type="range" id="sl-cap" min="50000" max="500000" step="10000" value="200000" oninput="calc()">
+      <div class="ig-range-labels"><span>50k t/yr</span><span>500k t/yr</span></div>
+    </div>
+
+    <div class="input-group">
+      <div class="ig-header">
+        <div class="ig-label">Current Newsprint Price</div>
+        <div class="ig-value" id="val-np">$440 / t</div>
+      </div>
+      <div class="ig-desc">Current market selling price for your existing grade</div>
+      <input type="range" id="sl-np" min="300" max="700" step="10" value="440" oninput="calc()">
+      <div class="ig-range-labels"><span>$300/t</span><span>$700/t</span></div>
+    </div>
+
+    <div class="input-group">
+      <div class="ig-header">
+        <div class="ig-label">Target Containerboard Price</div>
+        <div class="ig-value" id="val-cb">$600 / t</div>
+      </div>
+      <div class="ig-desc">Expected selling price after conversion to corrugating medium / linerboard</div>
+      <input type="range" id="sl-cb" min="400" max="900" step="10" value="600" oninput="calc()">
+      <div class="ig-range-labels"><span>$400/t</span><span>$900/t</span></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="input-group">
+      <div class="ig-header">
+        <div class="ig-label">Total Cash Cost (Current)</div>
+        <div class="ig-value" id="val-cc">$420 / t</div>
+      </div>
+      <div class="ig-desc">All-in cash cost per tonne (fibre + chemicals + energy + labour)</div>
+      <input type="range" id="sl-cc" min="280" max="650" step="5" value="420" oninput="calc()">
+      <div class="ig-range-labels"><span>$280/t</span><span>$650/t</span></div>
+    </div>
+
+    <div class="input-group">
+      <div class="ig-header">
+        <div class="ig-label">Hurdle Rate (IRR Target)</div>
+        <div class="ig-value" id="val-hr">12%</div>
+      </div>
+      <div class="ig-desc">Minimum acceptable return on invested capital for your board</div>
+      <input type="range" id="sl-hr" min="8" max="25" step="1" value="12" oninput="calc()">
+      <div class="ig-range-labels"><span>8%</span><span>25%</span></div>
+    </div>
+
+    <div class="fixed-assumptions">
+      <div class="fa-label">FIXED BASELINE ASSUMPTIONS (US)</div>
+      <div class="fa-text">
+        CAPEX benchmark: <strong>$1,100/t</strong> (full line + stock prep)<br>
+        OCC cost uplift post-conversion: <strong>+4% net</strong><br>
+        Project life: <strong>20 yr</strong> · Debt/Equity: <strong>60/40</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-col">
+
+    <!-- VERDICT ROW: verdict + total capex + payback -->
+    <div class="verdict-row">
+
+      <div class="verdict-box go" id="verdict-box">
+        <span class="verdict-icon" id="verdict-icon">✅</span>
+        <div class="verdict-word" id="verdict-word">GO</div>
+        <div class="verdict-line" id="verdict-line">All criteria met — proceed to Full FS</div>
+      </div>
+
+      <div class="big-stat" id="bs-capex">
+        <div class="bs-label">TOTAL CAPEX</div>
+        <div class="bs-value" id="bs-capex-val" style="color:var(--navy);">$220M</div>
+        <div class="bs-sub" id="bs-capex-sub">$1,100/t × 200k t</div>
+      </div>
+
+      <div class="big-stat" id="bs-payback">
+        <div class="bs-label">SIMPLE PAYBACK</div>
+        <div class="bs-value" id="bs-pb-val" style="color:var(--blue);">7.8 yr</div>
+        <div class="bs-sub" id="bs-pb-sub">Equity payback ~5.9 yr</div>
+      </div>
+
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-grid">
+      <div class="kpi-card" id="kpi-irr">
+        <div class="kpi-lbl">Incremental IRR</div>
+        <div class="kpi-val" id="v-irr" style="color:var(--amber);">—</div>
+        <div class="kpi-sub" id="v-irr-sub">vs. hurdle rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Incremental NPV @ 10%</div>
+        <div class="kpi-val" id="v-npv" style="color:var(--green);">—</div>
+        <div class="kpi-sub" id="v-npv-sub">discounted value add</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">EBITDA Uplift / yr</div>
+        <div class="kpi-val" id="v-ebitda" style="color:var(--navy);">—</div>
+        <div class="kpi-sub" id="v-ebitda-sub">incremental annual</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Break-Even Price</div>
+        <div class="kpi-val" id="v-floor" style="color:var(--blue);">—</div>
+        <div class="kpi-sub" id="v-floor-sub">min to clear hurdle</div>
+      </div>
+    </div>
+
+    <!-- BEFORE vs AFTER -->
+    <div class="breakdown">
+      <div class="breakdown-title">Before vs. After — Annual P&amp;L · <span id="br-cap-label">200,000 t/yr</span></div>
+      <div class="br-row" style="background:var(--bg);">
+        <div class="bd bd-label" style="color:var(--ink-faint);font-size:10px;">Line Item</div>
+        <div class="bd bd-before" style="font-weight:600;font-size:10px;">BEFORE</div>
+        <div class="bd bd-after"  style="font-weight:600;font-size:10px;">AFTER</div>
+        <div class="bd bd-delta"  style="font-weight:600;font-size:10px;color:var(--blue);">DELTA</div>
+      </div>
+      <div class="br-row">
+        <div class="bd bd-label">Revenue</div>
+        <div class="bd bd-before" id="br-rev-b">—</div>
+        <div class="bd bd-after"  id="br-rev-a">—</div>
+        <div class="bd bd-delta pos" id="br-rev-d">—</div>
+      </div>
+      <div class="br-row">
+        <div class="bd bd-label">Cash Operating Cost</div>
+        <div class="bd bd-before" id="br-cost-b">—</div>
+        <div class="bd bd-after"  id="br-cost-a">—</div>
+        <div class="bd bd-delta"  id="br-cost-d">—</div>
+      </div>
+      <div class="br-row total">
+        <div class="bd bd-label bold">EBITDA</div>
+        <div class="bd bd-before bold" id="br-ebitda-b">—</div>
+        <div class="bd bd-after  bold" id="br-ebitda-a">—</div>
+        <div class="bd bd-delta  bold pos" id="br-ebitda-d">—</div>
+      </div>
+      <div class="br-row">
+        <div class="bd bd-label">EBITDA Margin</div>
+        <div class="bd bd-before" id="br-margin-b">—</div>
+        <div class="bd bd-after"  id="br-margin-a">—</div>
+        <div class="bd bd-delta pos" id="br-margin-d">—</div>
+      </div>
+    </div>
+
+    <!-- CRITERIA -->
+    <div class="criteria">
+      <div class="crit-row" id="cr1"><span class="crit-icon">⬜</span><span class="crit-text">Incremental IRR exceeds hurdle rate</span><span class="crit-val" id="cv1">—</span></div>
+      <div class="crit-row" id="cr2"><span class="crit-icon">⬜</span><span class="crit-text">EBITDA uplift &gt; $10M / year</span><span class="crit-val" id="cv2">—</span></div>
+      <div class="crit-row" id="cr3"><span class="crit-icon">⬜</span><span class="crit-text">Simple payback &lt; 12 years</span><span class="crit-val" id="cv3">—</span></div>
+      <div class="crit-row" id="cr4"><span class="crit-icon">⬜</span><span class="crit-text">Revenue uplift &gt; 15% after conversion</span><span class="crit-val" id="cv4">—</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- REGION SECTION -->
+<div class="region-section">
+  <div class="region-eyebrow">NOW — A QUESTION FOR YOU</div>
+  <div class="region-question">Where in the world are you thinking?</div>
+  <div class="region-sub">The same logic applies globally — but OCC costs, energy intensity, and CAPEX factors shift significantly by region.</div>
+
+  <div class="region-grid">
+    <button class="region-btn selected" onclick="selectRegion('us')"  id="rb-us"><span class="region-flag">🇺🇸</span><span class="region-name">North America</span><span class="region-note">US / Canada baseline</span></button>
+    <button class="region-btn" onclick="selectRegion('eu')"  id="rb-eu"><span class="region-flag">🇪🇺</span><span class="region-name">Europe</span><span class="region-note">Western / Northern EU</span></button>
+    <button class="region-btn" onclick="selectRegion('sea')" id="rb-sea"><span class="region-flag">🌏</span><span class="region-name">SE Asia</span><span class="region-note">Indonesia · Vietnam · Thailand</span></button>
+    <button class="region-btn" onclick="selectRegion('sa')"  id="rb-sa"><span class="region-flag">🌎</span><span class="region-name">South America</span><span class="region-note">Brazil · Chile · Colombia</span></button>
+    <button class="region-btn" onclick="selectRegion('ind')" id="rb-ind"><span class="region-flag">🇮🇳</span><span class="region-name">South Asia</span><span class="region-note">India · Pakistan</span></button>
+    <button class="region-btn" onclick="selectRegion('me')"  id="rb-me"><span class="region-flag">🌍</span><span class="region-name">Middle East</span><span class="region-note">GCC · North Africa</span></button>
+    <button class="region-btn" onclick="selectRegion('cn')"  id="rb-cn"><span class="region-flag">🇨🇳</span><span class="region-name">China / NE Asia</span><span class="region-note">China · Korea · Japan</span></button>
+    <button class="region-btn" onclick="selectRegion('af')"  id="rb-af"><span class="region-flag">🌍</span><span class="region-name">Sub-Saharan Africa</span><span class="region-note">South Africa · East Africa</span></button>
+  </div>
+
+  <div class="region-result show" id="region-result">
+    <div class="rr-title" id="rr-title">NORTH AMERICA — BASELINE</div>
+    <div class="rr-factors" id="rr-factors">
+      <div class="rr-factor">
+        <div class="rr-factor-label">OCC COST  (RISI / Davis Index)</div>
+        <div class="rr-factor-val" id="rrf-fibre">—</div>
+      </div>
+      <div class="rr-factor">
+        <div class="rr-factor-label">ENERGY COST &amp; INTENSITY</div>
+        <div class="rr-factor-val" id="rrf-energy">—</div>
+      </div>
+      <div class="rr-factor">
+        <div class="rr-factor-label">CAPEX FACTOR</div>
+        <div class="rr-factor-val" id="rrf-capex">—</div>
+      </div>
+      <div class="rr-factor">
+        <div class="rr-factor-label">MARKET DEMAND</div>
+        <div class="rr-factor-val" id="rrf-demand">—</div>
+      </div>
+      <div class="rr-factor">
+        <div class="rr-factor-label">LABOUR INDEX</div>
+        <div class="rr-factor-val" id="rrf-labour">—</div>
+      </div>
+      <div class="rr-factor">
+        <div class="rr-factor-label">KEY RISK</div>
+        <div class="rr-factor-val" id="rrf-risk">—</div>
+      </div>
+    </div>
+    <div class="rr-note" id="rr-note"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-l">Screening tool only · ±30% accuracy · Not a substitute for engineering-grade Feasibility Study · Pre-FS Studio v2</div>
+  <div class="footer-r">
+    CAPEX benchmarks: <span>European reference mill conversion (2023) · North American reference mill conversion (2022)</span><br>
+    OCC pricing: RISI / Davis Index · Fastmarkets · 2024–2025 market data
+  </div>
+</div>
+
+<script>
+const REGIONS = {
+  us: {
+    name:'NORTH AMERICA — BASELINE',
+    fibre:'OCC #11 domestic: $75–95/short ton\n(Davis Index, Jun 2025)\nExport FAS: $115–120/short ton',
+    energy:'Electricity: $45–65/MWh (industrial)\nNatural gas: $3.5–5.5/MMBtu\nEnergy intensity: ~700 kWh/t paper',
+    capex:'1.00× — baseline\n($1,100/t full rebuild)',
+    demand:'e-commerce driven ↑\nCapacity closures tightening supply 2026',
+    labour:'High — index 1.0',
+    risk:'OCC domestic oversupply\nMajor mill closures 2025\n(IP Red River, GP Cedar Springs)',
+    note:'OCC domestic soft in 2025 (Davis Index $75–95/short ton). Export FAS peaked $150–155 Apr 2025, now $115–120. Cogeneration standard practice — net electricity cost $45–65/MWh for large mills.',
+    capexFactor:1.00
+  },
+  eu: {
+    name:'EUROPE — HIGH ENERGY COST',
+    fibre:'OCC domestic: EUR 80–120/t\n(PIX Europe, volatile 2025)\nImport premium: +EUR 20–40/t',
+    energy:'Electricity: EUR 90–140/MWh\n(Germany/Benelux highest)\nNordics: EUR 50–70/MWh (hydro)\nEnergy intensity: ~750 kWh/t',
+    capex:'1.20–1.35× (+28% avg)\nHigher labour + compliance cost',
+    demand:'Packaging growth ↑↑\nSUP regulation tailwind',
+    labour:'High — index 1.1–1.2',
+    risk:'Energy cost volatility\nGerman/Benelux mills under pressure\nCEPI: extended shutdowns 2024',
+    note:'European OCC volatile early 2025. High energy costs driving extended shutdowns esp. Germany/France/Benelux. Nordic mills more competitive on energy. Best recent CAPEX ref: European reference mill EUR 95M/210kt (2023).',
+    capexFactor:1.28
+  },
+  sea: {
+    name:'SE ASIA — IMPORT-DEPENDENT FIBRE',
+    fibre:'Import OCC (US #11): $225–235/t\n(FOB vessel, Fastmarkets 2024)\nDomestic OCC: growing, quality inconsistent\nThailand: customs halt 2025',
+    energy:'Electricity: $55–80/MWh\n(coal-heavy grid)\nNatural gas: $8–14/MMBtu\nEnergy intensity: ~800–900 kWh/t',
+    capex:'0.85–0.95× (−10%)\nLower labour + construction cost',
+    demand:'Rapid growth ↑↑↑\nFMCG + e-commerce',
+    labour:'Low — index 0.30–0.40',
+    risk:'100% import OCC dependency\nCustoms/inspection risk (Indonesia)\nFX volatility',
+    note:'SE Asia pays $225–235/t for imported US OCC vs $75–95 US domestic — a $150/t structural cost gap. Thailand halted OCC imports 2025 (customs). Strong packaging demand. Grid reliability adds to OpEx uncertainty.',
+    capexFactor:0.90
+  },
+  sa: {
+    name:'SOUTH AMERICA — COMPETITIVE FIBRE & ENERGY',
+    fibre:'OCC domestic: $80–110/t\n(Brazil/Chile local market)\nVirgin eucalyptus BHKP: $200–280/t\n(competitive alternative)',
+    energy:'Electricity: $35–55/MWh\n(hydro-dominant Brazil/Chile)\nNatural gas: $5–9/MMBtu\nEnergy intensity: ~700 kWh/t',
+    capex:'0.95–1.05× (≈ parity)\nUSD-denominated equipment risk',
+    demand:'Growing ↑\nBrazil e-commerce accelerating',
+    labour:'Medium — index 0.50–0.60',
+    risk:'Currency devaluation (BRL/CLP)\nUSD CAPEX vs local revenue FX mismatch',
+    note:'Strong competitive advantages: hydro-based energy, domestic OCC, and eucalyptus virgin fibre optionality. Currency risk is primary concern for USD CAPEX financing. Growing domestic packaging demand.',
+    capexFactor:1.00
+  },
+  ind: {
+    name:'SOUTH ASIA — HIGH GROWTH, HIGH ENERGY INTENSITY',
+    fibre:'Import OCC (US): $310–325/t\n(Fastmarkets 2024 peak)\nCurrent 2025 est.: $270–290/t\nDomestic OCC: $120–160/t (insufficient volume)',
+    energy:'Electricity: $60–90/MWh\n(captive power plant standard)\nSteam: 11–15 t/t paper\nEnergy intensity: 1,300–1,700 kWh/t\n⚠ ~2× North American benchmark',
+    capex:'0.75–0.90× (−18%)\nLower construction + labour cost',
+    demand:'Fastest-growing market globally ↑↑↑\nPackaging + tissue demand surge',
+    labour:'Low — index 0.20–0.30',
+    risk:'Energy intensity 2× global norm\nCaptive plant required (+CAPEX)\nWater availability · grid reliability',
+    note:'India energy intensity ~2× N.America (1,300–1,700 vs 700 kWh/t). Captive power is standard, adding significant CAPEX. Import OCC peaked $310–325/t (2024 Fastmarkets). Domestic OCC insufficient. Fastest-growing packaging market globally.',
+    capexFactor:0.82
+  },
+  me: {
+    name:'MIDDLE EAST — SUBSIDISED ENERGY, IMPORTED FIBRE',
+    fibre:'100% imported OCC\nUS export FAS $115–120/t\n+ ocean freight $40–60/t\n= Landed cost: $155–180/t\nNo domestic OCC supply',
+    energy:'Electricity: $20–40/MWh\n(heavily subsidised — GCC)\nNatural gas: $0.5–2.0/MMBtu\n(subsidised wellhead price)\nEnergy intensity: ~800 kWh/t',
+    capex:'1.10–1.25× (+18%)\nImport logistics + expat premium',
+    demand:'Steady — GCC packaging ↑\nConstruction-driven demand',
+    labour:'Medium — index 0.55–0.65\n(expat premium applies)',
+    risk:'100% fibre import dependency\nSubsidy reform risk (long-term)\nWater scarcity',
+    note:'GCC energy subsidy is a major competitive advantage ($20–40/MWh). However 100% OCC import at $155–180/t landed is key structural risk. No domestic recovered fibre. Subsidy reforms in Saudi/UAE are a long-term policy risk.',
+    capexFactor:1.18
+  },
+  cn: {
+    name:'CHINA / NE ASIA — OVERCAPACITY RISK',
+    fibre:'Domestic OCC: CNY 1,400–1,600/t\n(≈ $195–220/t, 2025)\nImport OCC banned since 2018\nDomestic collection at scale',
+    energy:'Electricity: $55–75/MWh\n(industrial rate, coal-heavy)\nNatural gas: $8–12/MMBtu\nEnergy intensity: ~750 kWh/t',
+    capex:'0.70–0.85× (−22%)\nDomestic equipment advantage',
+    demand:'Largest market — maturing\nOvercapacity concentrated 2024–25',
+    labour:'Medium-low — index 0.40–0.50',
+    risk:'Severe overcapacity 2024–25\nMargin compression industry-wide\nImport OCC ban → domestic only',
+    note:'China banned recovered paper imports 2018. Domestic OCC CNY 1,400–1,600/t (≈$195–220). New containerboard capacity surge 2023–25 created severe overcapacity compressing margins. Korea/Japan: higher margins but CAPEX ~1.10–1.20×.',
+    capexFactor:0.78
+  },
+  af: {
+    name:'SUB-SAHARAN AFRICA — FRONTIER MARKET',
+    fibre:'Imported OCC (US export + freight)\nLanded cost: $160–210/t\nDomestic OCC: nascent, inconsistent quality\nNo scale supply available',
+    energy:'Electricity: $80–130/MWh\n(South Africa: $100–130/MWh)\nFrequent load-shedding → backup required\nEnergy intensity: ~900–1,100 kWh/t',
+    capex:'1.15–1.35× (+25%)\nInfrastructure gap + logistics premium',
+    demand:'Emerging — high long-term potential\nUrbanisation + FMCG growth',
+    labour:'Low — index 0.25–0.35',
+    risk:'SA grid load-shedding (captive power)\nInfrastructure gaps · FX · political risk',
+    note:'South Africa most investable in region but severe load-shedding requires captive backup power — significant CAPEX adder. Energy costs high vs. regional GDP. OCC 100% import-dependent. High long-term growth potential vs. near-term execution risk.',
+    capexFactor:1.25
+  }
+};
+
+let selectedReg = 'us';
+
+function selectRegion(id) {
+  document.querySelectorAll('.region-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('rb-'+id).classList.add('selected');
+  selectedReg = id;
+  const r = REGIONS[id];
+  document.getElementById('rr-title').textContent   = r.name;
+  document.getElementById('rrf-fibre').textContent  = r.fibre;
+  document.getElementById('rrf-energy').textContent = r.energy;
+  document.getElementById('rrf-capex').textContent  = r.capex;
+  document.getElementById('rrf-demand').textContent = r.demand;
+  document.getElementById('rrf-labour').textContent = r.labour;
+  document.getElementById('rrf-risk').textContent   = r.risk;
+  document.getElementById('rr-note').textContent    = r.note;
+  document.getElementById('region-result').classList.add('show');
+  calc();
+}
+
+function fmt(n,d=1){ return n.toFixed(d); }
+function fmtM(n){ return '$'+fmt(Math.abs(n/1e6),1)+'M'; }
+function fmtPct(n){ return fmt(n,1)+'%'; }
+
+function calc() {
+  const cap = +document.getElementById('sl-cap').value;
+  const np  = +document.getElementById('sl-np').value;
+  const cb  = +document.getElementById('sl-cb').value;
+  const cc  = +document.getElementById('sl-cc').value;
+  const hr  = +document.getElementById('sl-hr').value;
+  const rf  = REGIONS[selectedReg]?.capexFactor || 1.0;
+
+  document.getElementById('val-cap').textContent = (cap/1000).toFixed(0)+',000 t/yr';
+  document.getElementById('val-np').textContent  = '$'+np+' / t';
+  document.getElementById('val-cb').textContent  = '$'+cb+' / t';
+  document.getElementById('val-cc').textContent  = '$'+cc+' / t';
+  document.getElementById('val-hr').textContent  = hr+'%';
+  document.getElementById('br-cap-label').textContent = (cap/1000).toFixed(0)+',000 t/yr';
+
+  const revB    = cap*np;
+  const costB   = cap*cc;
+  const ebitdaB = revB-costB;
+  const marginB = ebitdaB/revB*100;
+
+  const ccA     = cc*1.04;
+  const revA    = cap*cb;
+  const costA   = cap*ccA;
+  const ebitdaA = revA-costA;
+  const marginA = ebitdaA/revA*100;
+
+  const dEbitda = ebitdaA-ebitdaB;
+  const capex   = cap*1100*rf;
+  const payback = dEbitda>0 ? capex/dEbitda : 999;
+  const equityPB = dEbitda>0 ? capex*0.4/dEbitda : 999;
+
+  // IRR (bisection)
+  function npvCalc(r){ return r<=0 ? -capex+dEbitda*20 : -capex+dEbitda*(1-Math.pow(1+r,-20))/r; }
+  let lo=0.001,hi=2.0,irr=0;
+  for(let i=0;i<60;i++){ irr=(lo+hi)/2; npvCalc(irr)>0?lo=irr:hi=irr; }
+  const irrPct = irr*100;
+  const npv10  = npvCalc(0.10);
+
+  const hrR    = hr/100;
+  const annuity= (1-Math.pow(1+hrR,-20))/hrR;
+  const cbFloor= capex/annuity/cap + np + 0.04*cc;
+
+  // ── BIG STATS ──
+  const capexM = capex/1e6;
+  document.getElementById('bs-capex-val').textContent = '$'+fmt(capexM,0)+'M';
+  document.getElementById('bs-capex-val').style.color = 'var(--navy)';
+  document.getElementById('bs-capex-sub').textContent = '$'+fmt(1100*rf,0)+'/t × '+(cap/1000).toFixed(0)+'k t';
+
+  const pbColor = payback<8?'var(--green)':payback<12?'var(--blue)':payback<16?'var(--amber)':'var(--red)';
+  document.getElementById('bs-pb-val').textContent = payback<100?fmt(payback,1)+' yr':'N/A';
+  document.getElementById('bs-pb-val').style.color = pbColor;
+  document.getElementById('bs-pb-sub').textContent = equityPB<100?'Equity payback ~'+fmt(equityPB,1)+' yr':'Equity payback N/A';
+
+  // ── KPIs ──
+  const irrColor = irrPct>=hr?'var(--green)':irrPct>=hr*0.75?'var(--amber)':'var(--red)';
+  document.getElementById('v-irr').textContent = fmtPct(irrPct);
+  document.getElementById('v-irr').style.color = irrColor;
+  document.getElementById('v-irr-sub').textContent = 'hurdle '+hr+'% · spread '+(irrPct>=hr?'+':'')+fmt(irrPct-hr,1)+'pp';
+  document.getElementById('v-npv').textContent = (npv10>=0?'':'-')+fmtM(npv10);
+  document.getElementById('v-npv').style.color = npv10>0?'var(--green)':'var(--red)';
+  document.getElementById('v-ebitda').textContent = (dEbitda>=0?'+':'')+fmtM(dEbitda);
+  document.getElementById('v-ebitda').style.color = dEbitda>0?'var(--green)':'var(--red)';
+  document.getElementById('v-floor').textContent = '$'+fmt(cbFloor,0)+'/t';
+  document.getElementById('v-floor').style.color = cb>cbFloor?'var(--blue)':'var(--red)';
+  document.getElementById('v-floor-sub').textContent = cb>cbFloor?'$'+fmt(cb-cbFloor,0)+'/t headroom':'$'+fmt(cbFloor-cb,0)+'/t BELOW floor';
+
+  // ── BREAKDOWN ──
+  const setCell = (id,txt,cls) => { const el=document.getElementById(id); el.textContent=txt; if(cls) el.className='bd '+cls; };
+  setCell('br-rev-b', fmtM(revB)+'  ('+fmt(np,0)+'/t)');
+  setCell('br-rev-a', fmtM(revA)+'  ('+fmt(cb,0)+'/t)');
+  setCell('br-rev-d', (revA>revB?'+ ':'-')+fmtM(revA-revB), 'bd-delta '+(revA>revB?'pos':'neg'));
+  setCell('br-cost-b','− '+fmtM(costB));
+  setCell('br-cost-a','− '+fmtM(costA));
+  const dCost=costA-costB;
+  setCell('br-cost-d',(dCost>0?'− ':'+ ')+fmtM(Math.abs(dCost)),'bd-delta '+(dCost>0?'neg':'pos'));
+  setCell('br-ebitda-b', fmtM(ebitdaB)+'  ('+fmt(marginB,1)+'%)');
+  setCell('br-ebitda-a', fmtM(ebitdaA)+'  ('+fmt(marginA,1)+'%)');
+  setCell('br-ebitda-d',(dEbitda>=0?'+ ':'-')+fmtM(Math.abs(dEbitda)),'bd-delta bold '+(dEbitda>=0?'pos':'neg'));
+  setCell('br-margin-b', fmt(marginB,1)+'%');
+  setCell('br-margin-a', fmt(marginA,1)+'%');
+  const dM=marginA-marginB;
+  setCell('br-margin-d',(dM>=0?'+ ':'-')+fmt(Math.abs(dM),1)+'pp','bd-delta '+(dM>=0?'pos':'neg'));
+
+  // ── CRITERIA ──
+  const c1=irrPct>=hr, c2=dEbitda>=10e6, c3=payback<12, c4=(revA-revB)/revB*100>=15;
+  [[c1,fmtPct(irrPct)+' vs '+hr+'%'],[c2,fmtM(dEbitda)+'/yr'],[c3,payback<100?fmt(payback,1)+' yr':'N/A'],[c4,fmt((revA-revB)/revB*100,1)+'% uplift']].forEach(([pass,val],i)=>{
+    const row=document.getElementById('cr'+(i+1));
+    row.querySelector('.crit-icon').textContent=pass?'✅':'❌';
+    row.querySelector('.crit-val').textContent=val;
+    row.querySelector('.crit-val').className='crit-val '+(pass?'pass':'fail');
+    row.className='crit-row '+(pass?'pass':'fail');
+  });
+
+  // ── VERDICT ──
+  const passes=[c1,c2,c3,c4].filter(Boolean).length;
+  const vBox=document.getElementById('verdict-box');
+  const vIcon=document.getElementById('verdict-icon');
+  const vWord=document.getElementById('verdict-word');
+  const vLine=document.getElementById('verdict-line');
+  vIcon.style.animation='none'; void vIcon.offsetWidth; vIcon.style.animation='pop .35s cubic-bezier(.34,1.56,.64,1)';
+  if(passes===4){
+    vBox.className='verdict-box go'; vIcon.textContent='✅'; vWord.textContent='GO';
+    vLine.textContent='All 4 criteria met — proceed to Full FS';
+  } else if(passes===3){
+    vBox.className='verdict-box watch'; vIcon.textContent='⚠️'; vWord.textContent='WATCH';
+    vLine.textContent='3 of 4 met — proceed with caution';
+  } else if(passes>=2){
+    vBox.className='verdict-box watch'; vIcon.textContent='⚠️'; vWord.textContent='BORDERLINE';
+    vLine.textContent=passes+' of 4 met — revisit assumptions';
+  } else {
+    vBox.className='verdict-box nogo'; vIcon.textContent='🚫'; vWord.textContent='NO-GO';
+    vLine.textContent='Does not meet investment criteria';
+  }
+
+  document.getElementById('step2').className='step done';
+  document.getElementById('step2').querySelector('.step-num').textContent='✓';
+  document.getElementById('step3').className='step done';
+  document.getElementById('step3').querySelector('.step-num').textContent='✓';
+  document.getElementById('step4').className='step active';
+}
+
+calc();
+selectRegion('us');
+</script>
+</body>
+</html>
